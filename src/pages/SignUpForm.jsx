@@ -10,7 +10,9 @@ import toast, { Toaster } from "react-hot-toast";
 
 // Zod validation schema
 const signUpSchema = z.object({
-  username: z.string().min(1, "Username is required"),
+  username: z.string()
+    .min(1, "Username is required")
+    .regex(/^(?![0-9]+$)[a-zA-Z0-9]+$/, "Username cannot contain only numbers"),
   email: z.string().email("Please enter a valid email address"),
   password: z.string()
     .min(8, "Password must be at least 8 characters")
@@ -268,7 +270,7 @@ const SignUpForm = () => {
                   <button
                     type="submit"
                     disabled={isLoading}
-                    className="signup-input-button w-full mt-6 bg-gradient-to-r from-[#4B72C8] to-[#253862] hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium py-3 px-4 rounded-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-lg hover:shadow-xl"
+                    className="signup-input-button w-full mt-6 bg-gradient-to-r from-[#4B72C8] to-[#253862] hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allied text-white font-medium py-3 px-4 rounded-sm transition-all duration-200 flex items-center justify-center gap-2 shadow-lg hover:shadow-xl"
                   >
                     {isLoading ? (
                       <>
