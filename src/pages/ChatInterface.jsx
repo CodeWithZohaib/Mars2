@@ -19,14 +19,14 @@ export default function ChatInterface() {
   const [currentChatId, setCurrentChatId] = useState("default-chat-id");
 
   const [chatHistory, setChatHistory] = useState([
-    // { id: 1, title: 'Email Automation', date: 'Jan 10', description: 'A productivity-focused agent .......' },
-    // { id: 2, title: 'Decision support', date: 'Jan 7', description: 'A strategic agent designed to assist ......' },
-    // { id: 3, title: 'Data analyst', date: 'Jan 2', description: 'A powerful agent that transforms raw data ....' },
-    // { id: 4, title: 'Talent sourcing', date: 'Dec 18', description: 'The Talent Sourcing Agent is designed ......' },
-    // { id: 5, title: 'Info Retriever', date: 'Dec 4', description: 'An intelligent agent that quickly searches ......' },
-    // { id: 6, title: 'Resume Optimizer', date: 'Dec 1', description: 'A career-focused agent that ....' },
-    // { id: 7, title: 'Q & A', date: 'Nov 11', description: 'A smart conversational agent designed ......' },
-    // { id: 8, title: 'Sentiment Analysis', date: 'Nov 9', description: 'An intelligent agent that evaluates ....' }
+    { id: 1, title: 'Email Automation', date: 'Jan 10', description: 'A productivity-focused agent .......' },
+    { id: 2, title: 'Decision support', date: 'Jan 7', description: 'A strategic agent designed to assist ......' },
+    { id: 3, title: 'Data analyst', date: 'Jan 2', description: 'A powerful agent that transforms raw data ....' },
+    { id: 4, title: 'Talent sourcing', date: 'Dec 18', description: 'The Talent Sourcing Agent is designed ......' },
+    { id: 5, title: 'Info Retriever', date: 'Dec 4', description: 'An intelligent agent that quickly searches ......' },
+    { id: 6, title: 'Resume Optimizer', date: 'Dec 1', description: 'A career-focused agent that ....' },
+    { id: 7, title: 'Q & A', date: 'Nov 11', description: 'A smart conversational agent designed ......' },
+    { id: 8, title: 'Sentiment Analysis', date: 'Nov 9', description: 'An intelligent agent that evaluates ....' }
   ]);
   const [selectedChat, setSelectedChat] = useState(null);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -102,21 +102,21 @@ export default function ChatInterface() {
       formData.append("conversation_id", currentChatId); // required for backend
       formData.append("query", userMessage.text);
       if (selectedFile) {
-        formData.append("file", selectedFile); // 🟢 file included
+        formData.append("file", selectedFile); //  file included
       }
 
-      // ✅ Step 3: Send to backend
+      //  Step 3: Send to backend
       const response = await api.post("/api/root-agent/", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
       console.log("Full API Response:", response);
 
-      // ✅ Step 4: Bot reply extract (backend ke according)
+      //  Step 4: Bot reply extract (backend ke according)
       const botMessage = {
         id: Date.now() + 1,
         text:
-          response.data?.meta?.ai_reply || // 🟢 new backend format
+          response.data?.meta?.ai_reply || //  new backend format
           response.data?.meta?.response?.result?.raw ||
           "I received your message. How can I help you further?",
         sender: "bot",
@@ -127,7 +127,7 @@ export default function ChatInterface() {
       // Update UI with bot reply - FIXED: Use setMessages instead of onUpdateMessages
       setMessages([...updatedMessages, botMessage]); // Changed from onUpdateMessages to setMessages
 
-      // ✅ Step 5: Save chat to DB
+      //  Step 5: Save chat to DB
       try {
         await api.post("/api/save-chat/", {
           conversation_id: currentChatId,
