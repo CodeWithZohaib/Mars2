@@ -2,7 +2,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "https://mars-backend-vnme.onrender.com/", // apna baseURL yahan set kar
+  baseURL: "https://mars-backend-vnme.onrender.com", // apna baseURL yahan set kar
   headers: {
     "Content-Type": "application/json",
   },
