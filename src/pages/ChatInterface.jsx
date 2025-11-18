@@ -1,6 +1,8 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef } from "react";
 import Navbar from '../components/Navbar';
-import { Menu, Plus, Clock, Mic, Paperclip, Send, ChevronLeft, ChevronRight } from 'lucide-react';
+import Sidebar from '../chat/Sidebar';
+import ChatBody from '../chat/ChatBody';
+import ChatInput from '../chat/ChatInput';
 import api from "@/lib/api";
 
 export default function ChatInterface() {
@@ -88,9 +90,9 @@ export default function ChatInterface() {
         : null,
     };
 
-    // ✅ Step 1: UI update instantly - FIXED: Use setMessages instead of onUpdateMessages
+    // ✅ Step 1: UI update instantly
     const updatedMessages = [...messages, userMessage];
-    setMessages(updatedMessages); // Changed from onUpdateMessages to setMessages
+    setMessages(updatedMessages);
 
     setInputValue("");
     setSelectedFile(null);
@@ -99,10 +101,10 @@ export default function ChatInterface() {
     try {
       // ✅ Step 2: Build formData for query + file
       const formData = new FormData();
-      formData.append("conversation_id", currentChatId); // required for backend
+      formData.append("conversation_id", currentChatId);
       formData.append("query", userMessage.text);
       if (selectedFile) {
-        formData.append("file", selectedFile); //  file included
+        formData.append("file", selectedFile);
       }
 
       //  Step 3: Send to backend
@@ -112,11 +114,11 @@ export default function ChatInterface() {
 
       console.log("Full API Response:", response);
 
-      //  Step 4: Bot reply extract (backend ke according)
+      //  Step 4: Bot reply extract
       const botMessage = {
         id: Date.now() + 1,
         text:
-          response.data?.meta?.ai_reply || //  new backend format
+          response.data?.meta?.ai_reply ||
           response.data?.meta?.response?.result?.raw ||
           "I received your message. How can I help you further?",
         sender: "bot",
@@ -124,8 +126,8 @@ export default function ChatInterface() {
         timestamp: new Date().toISOString(),
       };
 
-      // Update UI with bot reply - FIXED: Use setMessages instead of onUpdateMessages
-      setMessages([...updatedMessages, botMessage]); // Changed from onUpdateMessages to setMessages
+      // Update UI with bot reply
+      setMessages([...updatedMessages, botMessage]);
 
       //  Step 5: Save chat to DB
       try {
@@ -146,10 +148,9 @@ export default function ChatInterface() {
         timestamp: new Date().toISOString(),
         isError: true,
       };
-      // FIXED: Use setMessages instead of onUpdateMessages
-      setMessages([...updatedMessages, errorMessage]); // Changed from onUpdateMessages to setMessages
+      setMessages([...updatedMessages, errorMessage]);
     } finally {
-      setIsLoading(false); // 🟢 reset loading fast
+      setIsLoading(false);
     }
   };
 
@@ -267,193 +268,40 @@ export default function ChatInterface() {
   };
 
   return (
-    <div className=" bg-gradient-to-br from-[#000] via-[#354C80] to-[#354C80]">
+    <div className="bg-gradient-to-br from-[#000] via-[#354C80] to-[#354C80]">
       <div className="flex h-screen bg-transparent backdrop-blur-2xl">
         <Navbar />
 
         {/* Sidebar */}
-        <div className={`chat-inter-sidebar flex flex-col border-r border-[#dedede26] backdrop-blur-4xl transition-all duration-300 ${isSidebarCollapsed ? 'w-14' : 'w-70'}`}>
-          {/* Header */}
-          <div className="p-4 border-b border-slate-700 relative">
-            {/* Toggle Button */}
-            <button
-              onClick={toggleSidebar}
-              className="absolute -right-3 top-4 bg-slate-700 hover:bg-slate-600 rounded-full p-1 transition-colors z-10"
-            >
-              {isSidebarCollapsed ? (
-                <ChevronRight className="w-4 h-4 text-white" />
-              ) : (
-                <ChevronLeft className="w-4 h-4 text-white" />
-              )}
-            </button>
-
-            <button
-              onClick={handleNewChat}
-              className={`new-chat-button px-4 py-2 bg-[#ffffff00] text-white rounded-lg  hover:bg-[#ffffff30] flex items-center gap-2 transition-all ${isSidebarCollapsed ? 'justify-center px-2' : ''}`}
-            >
-              <Plus className="w-4 h-4" />
-              {!isSidebarCollapsed && <span className="text-sm">New chat</span>}
-            </button>
-
-            {!isSidebarCollapsed && (
-              <div className="flex items-center justify-between text-white mt-4">
-                <div className="history-text flex items-center gap-2 text-sm">
-                  <Clock className="w-4 h-4" />
-                  <span>  History</span>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Chat History */}
-          <div className="flex-1 overflow-y-auto p-3">
-            {chatHistory.map((chat) => (
-              <div
-                key={chat.id}
-                onClick={() => handleChatSelect(chat)}
-                className={`mb-3 p-3 rounded-lg cursor-pointer transition-colors ${selectedChat === chat.id
-                  ? 'bg-[#ffffff13] '
-                  : 'hover:bg-[#ffffff2c] '
-                  } ${isSidebarCollapsed ? 'flex flex-col items-center text-center' : ''}`}
-              >
-                {isSidebarCollapsed ? (
-                  <div className="flex flex-col items-center">
-                    <div className="w-6 h-6 bg-slate-600 rounded-full mb-1 flex items-center justify-center">
-                      <span className="text-xs text-white">{chat.title.charAt(0)}</span>
-                    </div>
-                    <span className="text-xs text-slate-400 mt-1">
-                      {chat.date}
-                    </span>
-                  </div>
-                ) : (
-                  <>
-                    <div className="chat-history flex items-start justify-between mb-1">
-                      <h3 className="text-white text-sm font-medium">{chat.title}</h3>
-                    </div>
-                  </>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
+        <Sidebar
+          isSidebarCollapsed={isSidebarCollapsed}
+          toggleSidebar={toggleSidebar}
+          handleNewChat={handleNewChat}
+          chatHistory={chatHistory}
+          selectedChat={selectedChat}
+          handleChatSelect={handleChatSelect}
+        />
 
         {/* Main Chat Area */}
         <div className="main-chat-area flex-1 flex flex-col">
           {/* Chat Messages Area */}
-          <div className="chat-inter-messages flex-1 overflow-y-auto p-6">
-            <div className="max-w-5xl mx-auto">
-              {/* MARS AI Logo */}
-              <div className="text-center mb-8">
-                <h1 className="chat-marsai-text text-6xl font-bold text-[#ffffff39] opacity-30 tracking-wider">
-                  MARS AI
-                </h1>
-              </div>
-
-              {/* Messages */}
-              {messages.map((message) => (
-                <div key={message.id} className="chat-inter-messages mb-4">
-                  {message.isBot ? (
-                    <div className="flex gap-3">
-                      <div className="bg-[#0000]  backdrop-blur-sm text-white px-4 py-3  ">
-                        {message.text}
-                        {message.agent && (
-                          <div className="text-xs text-slate-400 mt-1">
-                            Agent: {message.agent}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex justify-end">
-                      <div className={`chat-messages border backdrop-blur-sm text-white px-4 py-3 max-w-xl break-words ${message.text.split("\n").length > 1 ? "rounded-4xl" : "rounded-2xl"}`}>
-                        {message.text}
-                        {message.file && (
-                          <div className="text-xs text-slate-300 mt-1">
-                            File: {message.file.name}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ))}
-
-              {/* Loading Indicator */}
-              {isLoading && (
-                <div className="flex gap-3">
-                  <div className="bg-[#0000] backdrop-blur-sm text-white px-4 py-3">
-                    <div className="flex items-center gap-2">
-                      <div className="w-2 h-2 bg-white rounded-full animate-bounce"></div>
-                      <div className="w-2 h-2 bg-white rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                      <div className="w-2 h-2 bg-white rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Quick Action Button */}
-              {messages.length === 1 && (
-                <div className="flex justify-end mt-4">
-                  <button className="chat-query bg-[#00000] border backdrop-blur-sm rounded-4xl text-white px-5 py-3 hover:bg-opacity-50 transition-all">
-                    Show me today's tasks.
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
+          <ChatBody
+            messages={messages}
+            isLoading={isLoading}
+          />
 
           {/* Input Area */}
-          <div className="p-6">
-            <div className="max-w-3xl mx-auto">
-              <div className="chat-input-area bg-opacity-50 backdrop-blur-sm rounded-4xl border border-white flex items-center px-4 py-3">
-
-                {/* 🎤 Mic Button */}
-                <button
-                  onClick={handleMicClick}
-                  className={`p-2 rounded-lg transition-colors ${isRecording
-                    ? 'bg-red-500 text-white animate-pulse'
-                    : 'hover:bg-slate-600 text-slate-300'
-                    }`}
-                >
-                  <Mic className="w-5 h-5" />
-                </button>
-
-                {/* 📎 File Upload */}
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  onChange={handleFileUpload}
-                  className="hidden"
-                />
-                <button
-                  onClick={() => fileInputRef.current?.click()}
-                  className="p-2 hover:bg-slate-600 rounded-lg text-slate-300 transition-colors"
-                >
-                  <Paperclip className="w-5 h-5" />
-                </button>
-
-                {/* 💬 Message Input */}
-                <textarea
-                  value={inputValue}
-                  onChange={(e) => setInputValue(e.target.value)}
-                  placeholder="Type a message..."
-                  className="flex-1 bg-transparent border-none outline-none text-white px-4 placeholder-slate-400 resize-none max-h-40"
-                  rows={1}
-                  disabled={isLoading}
-                />
-
-                {/* 🚀 Send Button */}
-                <button
-                  onClick={handleSendMessage}
-                  disabled={isLoading}
-                  className="p-2 bg-[#fff0] hover:bg-[#ffffff5d] rounded-lg text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <Send className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
-          </div>
-
+          <ChatInput
+            inputValue={inputValue}
+            setInputValue={setInputValue}
+            isRecording={isRecording}
+            isLoading={isLoading}
+            fileInputRef={fileInputRef}
+            handleMicClick={handleMicClick}
+            handleFileUpload={handleFileUpload}
+            handleSendMessage={handleSendMessage}
+            handleKeyPress={handleKeyPress}
+          />
         </div>
       </div>
     </div>

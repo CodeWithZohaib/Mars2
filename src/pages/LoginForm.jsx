@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
+import { useAuth } from "../components/AuthContext";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Mail, Lock } from "lucide-react";
@@ -43,21 +44,32 @@ const LoginForm = () => {
   // Watch form values for debugging
   const formData = watch();
 
-  const loginUser = async (userData) => {
-    try {
-      const response = await api.post("/api/login/", userData);
-      console.log("Login Response:", response.data);
+const { login } = useAuth();
+const loginUser = async (userData) => {
+  try {
+    const response = await api.post("/api/login/", userData);
+    console.log("Login Response:", response.data);
 
-      // Save tokens in localStorage
-      localStorage.setItem("access_token", response.data.meta.access);
-      localStorage.setItem("refresh_token", response.data.meta.refresh);
+    // Token nikaal liya
+    const accessToken = response.data.meta.access;
 
-      return response.data;
-    } catch (error) {
-      console.error("Login Error:", error);
-      throw error;
-    }
-  };
+    // Step 1: Save in localStorage
+    localStorage.setItem("access_token", accessToken);
+
+    // Step 2: Update AuthContext (MOST IMPORTANT FIX)
+    login(accessToken);
+
+    // Step 3: Redirect to chat (successful login)
+    navigate("/chat");
+
+    return response.data;
+
+  } catch (error) {
+    console.error("Login Error:", error);
+    throw error;
+  }
+};
+
 
   const onSubmit = async (data) => {
     setError("");
