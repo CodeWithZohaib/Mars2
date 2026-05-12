@@ -151,7 +151,7 @@ const Playground = () => {
                   borderRadius: "8px",
                   border: "2px solid",
                   backgroundColor: selectedComponent === section 
-                    ? "rgba(74, 85, 104, 0.8)" 
+                    ? "rgba(54, 95, 167, 0.8)" 
                     : "transparent",
                   borderColor: selectedComponent === section 
                     ? "rgba(107, 114, 128, 0.8)" 
